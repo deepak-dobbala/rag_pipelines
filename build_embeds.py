@@ -16,3 +16,13 @@ chroma_client = chromadb.Persistent_Client(path="embeddings/chroma_db")
 
 collection = chroma_client.get_or_create_collection(name="personal_profile", embedding_function=ollama_embedding_function)
 
+
+# Add chunks to the collection - ChromaDB automatically generates embeddings
+collection.add(
+    ids=[f"chunk{i}" for i in range(len(lines))],  # Unique ID for each chunk
+    documents=lines,  # The actual text content
+    metadatas=[{"source": "profile", "chunk_index": i} for i in range(len(lines))],
+)
+
+print(f"Added {len(lines)} chunks to the 'personal_profile' collection.")
+print("Knowledge base built successfully!")
