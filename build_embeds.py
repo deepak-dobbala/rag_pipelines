@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import chromadb
 from chromadb.utils.embedding_functions.ollama_embedding_function import (
     OllamaEmbeddingFunction,
@@ -14,7 +16,14 @@ print(f"loaded {len(lines)} lines from personal_profile.txt")
 
 chroma_client = chromadb.Persistent_Client(path="embeddings/chroma_db")
 
-collection = chroma_client.get_or_create_collection(name="personal_profile", embedding_function=ollama_embedding_function)
+collection = chroma_client.get_or_create_collection(
+    name="personal_profile", 
+    embedding_function=ollama_embedding_function, 
+    metadata={
+        "description": "Personal profile of the user",
+        "created": str(datetime.now()),
+    }
+)
 
 
 # Add chunks to the collection - ChromaDB automatically generates embeddings
