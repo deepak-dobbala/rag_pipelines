@@ -4,7 +4,7 @@ from chromadb.utils.embedding_functions.ollama_embedding_function import OllamaE
 
 app = FastAPI()
 
-client = chromadb.PersistentClient(path="./chroma_db")
+client = chromadb.PersistentClient(path="embeddings/chroma_db")
 
 ollama_embedding_function = OllamaEmbeddingFunction(
     url = "http://localhost:11434",
@@ -30,12 +30,14 @@ def read_item():
 def read_item(item_id: int):
     return {"item_id": item_id}
 
-@app.get("/ask")
-def query_collection(query: str):
+@app.get("/ask")  # This creates a GET endpoint at /ask
+def ask(question: str):  # FastAPI automatically reads "question" from the URL query string
+    # Step 1: RETRIEVE - search ChromaDB for the 2 most relevant chunks
     results = collection.query(
-        query_texts=[query],
-        n_results=3,
+        query_texts=[question],  # ChromaDB converts this to a vector and finds similar chunks
+        n_results=2,  # Return the top 2 matches
     )
-
-    content = "\n".join(results["documents"][0])
+    # Combine the matching chunks into a single string
+    context = "\n".join(results["documents"][0])
+    return {"context": context}
     

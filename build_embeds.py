@@ -10,7 +10,10 @@ ollama_embedding_function  = OllamaEmbeddingFunction(
     model_name = "nomic-embed-text",
 )   
 with open("data/personal_profile.txt", "r") as file:
-    lines = file.readlines()
+    lines = []
+    for line in file.readlines():
+        if line[:2]!="/n":
+            lines.append(line)
 
 print(f"loaded {len(lines)} lines from personal_profile.txt")
 
