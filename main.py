@@ -35,7 +35,7 @@ def ask(question: str):  # FastAPI automatically reads "question" from the URL q
     # Step 1: RETRIEVE - search ChromaDB for the 2 most relevant chunks
     results = collection.query(
         query_texts=[question],  # ChromaDB converts this to a vector and finds similar chunks
-        n_results=2,  # Return the top 2 matches
+        n_results=3,  # Return the top 2 matches
     )
     # Combine the matching chunks into a single string
     context = "\n".join(results["documents"][0])
