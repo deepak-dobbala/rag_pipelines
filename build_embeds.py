@@ -25,6 +25,7 @@ collection = chroma_client.get_or_create_collection(
     metadata={
         "description": "Personal profile of the user",
         "created": str(datetime.now()),
+        "chunk_size": len(lines),
     }
 )
 
