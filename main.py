@@ -39,5 +39,14 @@ def ask(question: str):  # FastAPI automatically reads "question" from the URL q
     )
     # Combine the matching chunks into a single string
     context = "\n".join(results["documents"][0])
-    return {"context": context}
+    
+    # STEP 2 : Augment - aggregate  the context along with the system prompt for the AI model
+    sytem_prompt = f"""
+                use the Provided context to answer the query. If you cannot retreive a concrete answer, just say "I don't know".
+                Context : {context}
+                Question : {question}
+            """
+    
+    # STEP 3 : Generation - pass the system prompt onto the local model running on Ollama which can return a response
+    
     
