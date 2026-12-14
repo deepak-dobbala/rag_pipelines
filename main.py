@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 import chromadb
 from chromadb.utils.embedding_functions.ollama_embedding_function import OllamaEmbeddingFunction
+import ollama
 
 app = FastAPI()
 
@@ -35,18 +36,26 @@ def ask(question: str):  # FastAPI automatically reads "question" from the URL q
     # Step 1: RETRIEVE - search ChromaDB for the 2 most relevant chunks
     results = collection.query(
         query_texts=[question],  # ChromaDB converts this to a vector and finds similar chunks
-        n_results=3,  # Return the top 2 matches
+        n_results=5,  # Return the top 2 matches
     )
     # Combine the matching chunks into a single string
     context = "\n".join(results["documents"][0])
     
     # STEP 2 : Augment - aggregate  the context along with the system prompt for the AI model
-    sytem_prompt = f"""
+    system_prompt = f"""
                 use the Provided context to answer the query. If you cannot retreive a concrete answer, just say "I don't know".
                 Context : {context}
                 Question : {question}
             """
     
     # STEP 3 : Generation - pass the system prompt onto the local model running on Ollama which can return a response
+    response = ollama.chat(
+        model = "qwen2.5:0.5b",
+        messages=[{"role":"user", "content": system_prompt}],
+    )
     
-    
+    return {
+        "query" : question,
+        "answer" : response["message"]["content"],
+        "context_used" : results["documents"][0],
+    }
