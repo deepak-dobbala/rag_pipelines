@@ -1,3 +1,4 @@
+from ast import Continue
 from fastapi import FastAPI
 import chromadb
 from chromadb.utils.embedding_functions.ollama_embedding_function import OllamaEmbeddingFunction
@@ -39,8 +40,15 @@ def ask(question: str):  # FastAPI automatically reads "question" from the URL q
         n_results=5,  # Return the top 2 matches
     )
     # Combine the matching chunks into a single string
-    context = "\n".join(results["documents"][0])
-    
+    # context = "\n".join(results["documents"][0])
+
+    context = ""
+    for doc in results["documents"][0]:
+        if doc=="\n":
+            continue
+        doc = doc.split("\n")
+        context += "".join(doc)
+
     # STEP 2 : Augment - aggregate  the context along with the system prompt for the AI model
     system_prompt = f"""
                 use the Provided context to answer the query. If you cannot retreive a concrete answer, just say "I don't know".
@@ -57,5 +65,5 @@ def ask(question: str):  # FastAPI automatically reads "question" from the URL q
     return {
         "query" : question,
         "answer" : response["message"]["content"],
-        "context_used" : results["documents"][0],
+        "context_used" : context,
     }
