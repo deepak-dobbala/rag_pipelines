@@ -25,8 +25,7 @@ def read_root():
 @app.get("/items")
 def read_item():
     return [{"item_id": 0, "item": "Foo"},
-            {"item_id": 1, "item": "Bar"},
-            {"item_id": 2, "item": "Baz"}]
+            {"item_id": 1, "item": "Bar"}]
 
 @app.get("/items/{item_id}")
 def read_item(item_id: int):
