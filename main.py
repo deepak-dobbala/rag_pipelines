@@ -1,8 +1,11 @@
 from ast import Continue
-from fastapi import FastAPI
+import traceback
+from fastapi import FastAPI, status
 import chromadb
 from chromadb.utils.embedding_functions.ollama_embedding_function import OllamaEmbeddingFunction
 import ollama
+
+
 
 app = FastAPI()
 
@@ -13,7 +16,7 @@ ollama_embedding_function = OllamaEmbeddingFunction(
     model_name = "nomic-embed-text",
 )
 
-collection = client.get_or_create_collection(
+collection = client.get_collection(
     name="personal_profile",
     embedding_function=ollama_embedding_function,
 )
@@ -21,15 +24,6 @@ collection = client.get_or_create_collection(
 @app.get("/")
 def read_root():
     return {"message": "Hello World"}
-
-@app.get("/items")
-def read_item():
-    return [{"item_id": 0, "item": "Foo"},
-            {"item_id": 1, "item": "Bar"}]
-
-@app.get("/items/{item_id}")
-def read_item(item_id: int):
-    return {"item_id": item_id}
 
 @app.get("/ask")  # This creates a GET endpoint at /ask
 def ask(question: str):  # FastAPI automatically reads "question" from the URL query string
@@ -66,3 +60,35 @@ def ask(question: str):  # FastAPI automatically reads "question" from the URL q
         "answer" : response["message"]["content"],
         "context_used" : context,
     }
+
+@app.get("/ask-author")
+def ask(author_name: str, question: str):
+    results = collection.query(
+        queery_texts = [question],
+        n_results = 5,
+        where = {"author":author_name}
+    )
+    return
+
+
+@app.post("/upload")
+def upload(author_name: str, author_info: str):
+
+    try:
+        author_info.split(".")
+        print(f"loaded the {len(author_info)} chunks for the author {author_name}")
+
+        collection.add(
+            documents = author_info,
+            metadatas = [
+                {
+                    "author":author_name,
+                    "index" : i,
+                } for i in range(len(author_info))
+            ]
+        )
+    except Exception as e:
+        traceback.print_exc()
+        return {"status" : 500, "message" : str(e)  }
+    return {"status" : 200, "message" : "data uploaded"}
+
