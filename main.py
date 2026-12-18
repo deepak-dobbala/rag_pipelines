@@ -5,7 +5,7 @@ import chromadb
 from chromadb.utils.embedding_functions.ollama_embedding_function import OllamaEmbeddingFunction
 import ollama
 
-
+import datetime
 
 app = FastAPI()
 
@@ -77,8 +77,9 @@ def upload(author_name: str, author_info: str):
     try:
         author_info.split(".")
         print(f"loaded the {len(author_info)} chunks for the author {author_name}")
-
+        date = str(datetime.datetime.now())
         collection.add(
+            ids = [f"{date}-{i}" for i in range(len(author_info))],
             documents = author_info,
             metadatas = [
                 {
