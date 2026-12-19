@@ -30,7 +30,7 @@ collection = chroma_client.get_or_create_collection(
 )
 
 
-# Add chunks to the collection - ChromaDB automatically generates embeddings
+# Add chunks to the collection - ChromaDB automatically generates embeddings 
 collection.add(
     ids=[f"chunk{i}" for i in range(len(lines))],  # Unique ID for each chunk
     documents=lines,  # The actual text content

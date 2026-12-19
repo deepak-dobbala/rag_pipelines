@@ -64,18 +64,42 @@ def ask(question: str):  # FastAPI automatically reads "question" from the URL q
 @app.get("/ask-author")
 def ask(author_name: str, question: str):
     results = collection.query(
-        queery_texts = [question],
+        query_texts = [question],
         n_results = 5,
         where = {"author":author_name}
     )
-    return
+    
+    context = ""
+    for chunk in results["documents"][0]:
+        if chunk == '' or chunk == "\n":
+            continue
+        context += chunk
+
+    system_query = f"""
+        use the Provided context to answer the query. If you cannot retreive a concrete answer, just say "I don't know".
+        Context : {context}
+        Question : {question}
+    """
+
+    response = ollama.chat(
+        model = "qwen2.5:0.5b",
+        messages= [{"role":"user", "content":system_query}]
+    )
+
+    response_text = "".join(response["message"]["content"].split("\n"))
+
+    return {
+        "query" : question,
+        "answer" : response_text,
+        "context_used" : context
+    }
 
 
 @app.post("/upload")
 def upload(author_name: str, author_info: str):
 
     try:
-        author_info.split(".")
+        author_info = author_info.split(".")
         print(f"loaded the {len(author_info)} chunks for the author {author_name}")
         date = str(datetime.datetime.now())
         collection.add(
