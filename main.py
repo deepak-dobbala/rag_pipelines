@@ -76,7 +76,7 @@ def ask(author_name: str, question: str):
         context += chunk
 
     system_query = f"""
-        use the Provided context to answer the query. If you cannot retreive a concrete answer, just say "I don't know".
+        use the Provided Context to answer the Question. If you cannot retreive a concrete answer, just say "I don't know".
         Context : {context}
         Question : {question}
     """
