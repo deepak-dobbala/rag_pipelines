@@ -1,5 +1,5 @@
 from langchain.document_loaders import PyPDFLoader
-from langchain.text_splitter import RecursiveCharactertextSplitter
+from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 loader = PyPDFLoader(1810.04805.pdf)
 
