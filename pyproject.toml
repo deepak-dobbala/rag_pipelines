@@ -6,6 +6,7 @@ dependencies = [
     "chromadb>=1.5.9",
     "fastapi[standard]>=0.165.0",
     "langchain>=1.7.1",
+    "langchain-docling>=3.0.0",
     "langsmith>=0.18.3",
     "ollama>=0.6.3",
     "pypdf>=7.4.2",
