@@ -1,3 +1,4 @@
 .ragenv
 __pycache__/
 .env
+rag.log
